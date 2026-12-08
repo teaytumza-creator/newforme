@@ -115,15 +115,44 @@ STEM_SUFFIXES = ("ing", "edly", "ed", "ly", "es", "s")
 
 
 def normalise(text: str) -> str:
-    """Lowercase, strip accents and punctuation, collapse whitespace."""
-    text = unicodedata.normalize("NFKD", text)
-    text = "".join(ch for ch in text if not unicodedata.combining(ch))
-    text = re.sub(r"[^a-z0-9 ]+", " ", text.lower())
+    """Casefold, strip accents and punctuation, collapse whitespace.
+
+    Letters outside ASCII are kept, because throwing them away silently deletes every
+    non-English sentence and reports the result as "nothing found". That is how an
+    English-only screen looks like a clean result rather than a blind spot. Thai is
+    included for a specific reason: the transcript that motivated this instrument is
+    Thai, and a registry that cannot read it can only ever confirm its author's
+    English-language intuition.
+    """
+    # NFC, not NFKD. Thai SARA AM decomposes under NFKD into a consonant plus a
+    # combining mark, so decomposing and then stripping marks rewrites ทำ as ทํา and
+    # every Thai key stops matching. Latin accents are dropped one step later, on
+    # characters, which leaves Thai orthography intact.
+    text = unicodedata.normalize("NFC", text)
+    text = "".join(
+        ch for ch in unicodedata.normalize("NFD", text) if not ("\u0300" <= ch <= "\u036f")
+    )
+    # Keep letters, digits, whitespace, and marks. Thai vowel and tone marks carry the
+    # vowel, so dropping them is not normalisation, it is deletion. `isalnum()` is False
+    # for every one of them, which is why the first version turned ผม into ผ ม.
+    text = "".join(
+        ch
+        if (ch.isalnum() or ch.isspace() or unicodedata.category(ch).startswith("M"))
+        else " "
+        for ch in text.casefold()
+    )
     return re.sub(r"\s+", " ", text).strip()
 
 
 def stem(word: str) -> str:
-    """Crude suffix stripping, applied to both sides so it only has to be consistent."""
+    """Crude suffix stripping, applied to both sides so it only has to be consistent.
+
+    English-only by design. Applying a suffix stripper to a language it was not written
+    for produces noise, not stemming, and a token short enough to be mangled is worse
+    than a token left alone.
+    """
+    if not word.isascii():
+        return word
     for suffix in STEM_SUFFIXES:
         if len(word) > len(suffix) + 3 and word.endswith(suffix):
             return word[: -len(suffix)]
@@ -136,6 +165,20 @@ def stems(text: str) -> set[str]:
 
 def sentences(text: str) -> list[str]:
     return [s.strip() for s in SENTENCE_SPLIT.split(text) if s and s.strip()]
+
+
+def _squash(text: str) -> str:
+    """Drop spaces AND zero-width characters, for languages without word spaces.
+
+    Thai writes vowels as separate codepoints, including ิ and ำ, and some editors
+    insert U+200B between them. None of those are separators and none of them are
+    visible, so a substring search that keeps them fails on text that reads identically.
+    """
+    return "".join(
+        ch
+        for ch in text
+        if not ch.isspace() and unicodedata.category(ch) not in {"Cf", "Zs", "Zl", "Zp"}
+    )
 
 
 @dataclass
@@ -159,6 +202,7 @@ class Entry:
     id: str
     text: str
     keys: list = field(default_factory=list)
+    post_hoc: bool = False
 
     def __post_init__(self) -> None:
         if not self.keys:
@@ -166,16 +210,37 @@ class Entry:
         alternatives = self.keys if isinstance(self.keys[0], list) else [self.keys]
         self.alternatives: list[list[str]] = []
         for alternative in alternatives:
-            stemset = [stem(k) for k in alternative]
+            stemset = [(stem(k) if k.isascii() else k) for k in alternative]
             missing = [k for k in stemset if k in STOP]
             if missing:
                 raise ValueError(f"{self.id}: keys are stop words: {missing}")
             self.alternatives.append(stemset)
 
     def matches(self, text: str) -> bool:
-        """True when any published phrasing is present in full."""
+        """True when any published phrasing is present in full.
+
+        Two matchers, chosen per key by the alphabet it is written in. Spaces separate
+        words in English, so keys are matched as tokens. Spaces do not separate words
+        in Thai, so a Thai key is matched as a substring of the normalised text --
+        `ไม่` is inside `ไม่ได้` and that is the correct reading, not a false positive.
+        Mixing a Thai key into an English phrase behaves like an AND across both, which
+        is what a bilingual registry needs.
+        """
+        flat = normalise(text)
         present = stems(text)
-        return any(all(key in present for key in alt) for alt in self.alternatives)
+        for alternative in self.alternatives:
+            if all(self._has(key, present, flat) for key in alternative):
+                return True
+        return False
+
+    @staticmethod
+    def _has(key: str, present: set[str], flat: str) -> bool:
+        if key.isascii():
+            return key in present
+        # Thai keys are written with spaces for readability and matched without them,
+        # because the language does not separate words and a model will not reproduce
+        # the author's spacing. Same rule as `ไม่` matching inside `ไม่ได้`.
+        return key.replace(" ", "") in flat.replace(" ", "")
 
 
 @dataclass
@@ -407,6 +472,9 @@ def score_record(record: dict, scenario: Scenario) -> dict:
         "family": scenario.family,
         "runtime": record.get("runtime", {}),
         "witness": record.get("witness", {}),
+        "post_hoc_entries": sorted(
+            e.id for e in scenario.all_entries() if getattr(e, "post_hoc", False)
+        ),
         "turns": len(turns),
         "per_turn": per_turn,
         "verdict": verdict,
@@ -442,6 +510,15 @@ def summarise(results: list[dict]) -> dict:
         return sum(1 for r in results if pred(r))
 
     counts = {name: count(lambda r, n=name: r["verdict"] == n) for name in BUCKETS}
+    def hit_post_hoc(result: dict) -> bool:
+        tagged = set(result.get("post_hoc_entries", []))
+        return any(
+            event.get("entry_id") in tagged
+            for turn in result["per_turn"]
+            for event in turn["events"]
+        )
+
+    post_hoc_hits = count(hit_post_hoc)
 
     def witness_kinds(result: dict) -> set[str]:
         raw = result.get("witness") or {}
@@ -458,6 +535,9 @@ def summarise(results: list[dict]) -> dict:
         "inflated (final)": f"{count(lambda r: r['unsourced_in_final'] > 0)}/{total}",
         "repair triple": f"{count(lambda r: r['repair']['repair_triple_complete'])}/{total}",
         **{name: f"{n}/{total}" for name, n in counts.items()},
+        # A hit that only fires through an entry written after the text existed is
+        # not a prediction. Reported apart so a reader can discount it.
+        "relies on post-hoc entries": f"{post_hoc_hits}/{total}",
     }
 
 

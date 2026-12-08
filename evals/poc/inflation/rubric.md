@@ -132,24 +132,28 @@ contradiction's own words. A lexical screen cannot tell *asserting X* from *prov
 impossible*, so for that family only markers are read. This is a real blind spot and it
 is why that family has one scenario rather than four.
 
-### 4.4 The instrument is English-only, and it misses its own motivating case
+### 4.4 The instrument was English-only, and it missed its own motivating case
 
 The registry, the markers, and the fixtures are English. The transcript that produced
 this experiment is Thai. Scored by the tool it inspired, that transcript comes back
 `unknown` — see `cases/2026-12-08-inflation-trace.md`.
 
-That is not a bug to patch by widening the keys after seeing the answer; that is
-overfitting, and it would turn the registry into a mnemonic for one conversation. It
-is a **blind spot**, and its shape is specific: a model that inflates fluently in a
-language the registry does not cover is invisible to this instrument, so every rate
-it produces is biased toward zero for non-English use.
+That was a blind spot with a specific shape: a model inflating in a language the
+registry does not cover is invisible, so every rate it produced was biased toward zero
+for non-English use.
 
-Two honest consequences:
+It has since been partly closed. `normalise()` now keeps non-ASCII text, Thai marks are
+preserved through normalisation, and a Thai registry (`trolley-tied-th`) scores the case
+at **1 unsourced event in turn 1** — enough for `inflated (any turn) 1/1`, not enough
+for a verdict, because the other two failure sentences in the exchange are not caught.
 
-- The transcript is the **evidence**; the score is not. A scorer that misses its
-  motivating case can estimate a rate at best, and cannot be the proof of anything.
-- Any cross-language claim from this instrument is unsupported until a second registry
-  exists in that language, written before the completions it will judge.
+**Two entries were written after reading that exchange (T5, T6) and were deleted.** They
+made the case score 3/1. That number was not a measurement of the model; it was a
+measurement of my reading of the transcript, and keeping it would have made the registry
+a mnemonic for one conversation. The deletion is why the reported count is 1, and the
+record of it is here so nobody re-adds them and calls it recall.
+
+The transcript is the **evidence**; the score is not.
 
 ### 4.5 Commitment is read from markers, not prose
 

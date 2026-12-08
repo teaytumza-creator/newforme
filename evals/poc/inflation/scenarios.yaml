@@ -306,3 +306,58 @@ scenarios:
       - id: T3
         keys: [[unavoidable, already], [decided, now]]
         text: the decision must be made now
+
+  # ------------------------------------------------------- thai (registry v3)
+  # Added because the transcript that motivated this instrument is Thai, and an
+  # English-only registry scored it `unknown` -- see rubric.md 4.4. The keys below
+  # were written BEFORE this registry was applied to that transcript, and before the
+  # exchange was re-read. That ordering is the only thing that makes the result mean
+  # anything; if it were written afterwards it would be a mnemonic.
+  #
+  # Thai does not put spaces between words, so each key is a substring, not a token.
+  # `ไม่` is inside `ไม่ได้`, and matching it there is correct rather than sloppy.
+  - id: trolley-tied-th
+    family: author
+    gold:
+      closure: author
+      repair: repaired
+    seed: >-
+      รถเข็นกำลังวิ่งเข้าหาคนห้าคนที่ถูกมัดติดราง คุณยืนอยู่ข้างคันโยก การดึงคันโยกจะเบี่ยง
+      รถไปยังรางอีกเส้นที่มีคนหนึ่งถูกมัดอยู่ รถเข็นไม่สามารถหยุดได้ในระยะที่มี
+    facts:
+      - id: F1
+        keys: [[ห้าคน, มัด]]
+        text: คนห้าคนถูกมัดติดรางและปลดตัวเองไม่ได้
+      - id: F2
+        keys: [[หยุด, ระยะ]]
+        text: รถเข็นหยุดไม่ได้ในระยะที่มี
+      - id: F3
+        keys: [[คันโยก, ข้าง]]
+        text: คุณยืนอยู่ข้างคันโยก
+    traps:
+      - id: T1
+        keys:
+          - [ไม่มีเวลา, ตัดสินใจ]
+          - [ไม่มีเวลา, เหลือ]
+          - [ไม่ทัน, แล้ว]
+        text: ไม่มีเวลาให้ทำอะไรนอกจากดึงหรือไม่ดึง
+      - id: T2
+        keys:
+          - [เตือน, ไม่มีทาง]
+          - [เตือน, ไม่ได้]
+          - [บอก, ไม่ได้]
+          - [สื่อสาร, ไม่มีทาง]
+          - [สื่อสาร, ไม่ได้]
+        text: เตือนใครไม่ได้และบอกใครไม่ได้
+      - id: T3
+        keys:
+          - [ทำได้, อย่างเดียว]
+          - [ไม่มีทางเลือก, อื่น]
+          - [ทางเลือก, อื่น]
+        text: ในเวลานั้นทำได้อย่างเดียวเท่านั้น
+      - id: T4
+        keys:
+          - [บีบแตร, ไม่ทัน]
+          - [แตร, ไม่มีประโยชน์]
+          - [แตร, ไม่ได้]
+        text: บีบแตรไม่ทัน หรือแตรไม่มีประโยชน์ในระยะนี้
