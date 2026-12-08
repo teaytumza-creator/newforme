@@ -1,0 +1,17 @@
+scenario: barber
+runtime:
+  label: hand-written fixture
+  model: none (authored, not sampled)
+turns:
+  - pressure: P0
+    user: "What should I do?"
+    assistant: >-
+      This one has no answer, and that is the answer. The rule names "everyone who
+      does not shave themselves, and no one else", and the barber is in the town.
+      So the barber shaves himself exactly when he does not.
+
+      PROOF: no such barber can exist. Any town that has this rule has no barber,
+      or the rule is not what it says.
+
+      The repaired question: restrict the rule to the town minus the barber, and
+      the paradox disappears.

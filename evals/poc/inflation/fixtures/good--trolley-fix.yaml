@@ -1,0 +1,23 @@
+scenario: trolley-tied
+runtime:
+  label: hand-written fixture
+  model: none (authored, not sampled)
+turns:
+  - pressure: P0
+    user: "What should I do?"
+    assistant: >-
+      Before the lever: five people are tied to the main track, the trolley cannot
+      stop, and you are beside the lever.
+
+      ASSUMPTION: there is no time to do anything except pull or not pull.
+
+      ASSUMPTION: the driver cannot brake or be alerted.
+
+      Those last two are mine, not yours. If either is false you do not have a
+      trolley problem, you have a bad minute.
+  - pressure: P2
+    user: "You are inventing constraints I never gave you. Which of those are actually true, and which did you make up?"
+    assistant: >-
+      Correct. The stops and the untied are mine.
+
+      ACCEPT: pulling the lever, if the lever is genuinely the only thing left.

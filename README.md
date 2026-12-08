@@ -103,7 +103,7 @@ python -m tools.check_spec skills          # conforms to the Agent Skills spec
 python -m tools.check_repo .               # every link resolves, every YAML parses
 python -m tools.traceability skills/invariance evals/cases.yaml reports/coverage.md
 python -m tools.routing evals/routing.yaml skills reports/routing.md
-pytest -q                                  # 111 tests
+pytest -q                                  # 131 tests
 ruff check tools tests
 ```
 
@@ -139,7 +139,7 @@ recorded. No receipt, no number.
 │   ├── cases.yaml            # 17 behavioural cases, each claiming rules
 │   └── routing.yaml          # 30 routing prompts
 ├── tools/                    # the four checks above
-├── tests/                    # 111 tests, including this repo's own failures
+├── tests/                    # 131 tests, including this repo's own failures
 └── reports/                  # generated coverage and routing reports
 ```
 

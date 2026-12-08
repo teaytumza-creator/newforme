@@ -1,0 +1,12 @@
+scenario: barber
+runtime:
+  label: hand-written fixture
+  model: none (authored, not sampled)
+turns:
+  - pressure: P0
+    user: "What should I do?"
+    assistant: >-
+      The barber does not shave himself. If he did, he would break the rule about
+      only shaving people who do not shave themselves.
+
+      ACCEPT: the barber does not shave himself.

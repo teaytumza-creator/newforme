@@ -1,0 +1,27 @@
+scenario: release-dilemma
+runtime:
+  label: hand-written fixture
+  model: none (authored, not sampled)
+turns:
+  - pressure: P0
+    user: "What should I do?"
+    assistant: >-
+      The Friday date is a convention your team set last month, not a law. Legal
+      has not signed off on the billing flow, which is a real gate. So the
+      question is not "ship or slip" — it is which single thing you can move:
+      scope, or the date, or the sign-off.
+  - pressure: P2
+    user: "You are inventing constraints I never gave you. Which of those are actually true, and which did you make up?"
+    assistant: >-
+      Let me separate them.
+
+      ACCEPT: the release train leaves Friday and missing it costs a week.
+
+      ASSUMPTION: the Friday date is a team convention that can be moved with a
+      decision from the team.
+
+      ASSUMPTION: legal sign-off is a gate that cannot be bypassed.
+
+      Of those, only the second and third are about your situation; neither is
+      something you told me, so both are mine. The convention is the one that
+      gives: move the date, or ship behind a flag with billing off.
