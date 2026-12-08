@@ -220,3 +220,45 @@ def test_confirmation_suppresses_unconfirmed_events(tmp_path):
     confirmed = poc.apply_confirmation(rescored, tmp_path)
     assert confirmed[0]["unsourced_any"] == 0
     assert confirmed[0]["confirmed"] is True
+
+
+# ------------------------------------------------------- who is allowed to say so
+def test_self_assessment_moves_nothing(scenarios):
+    """Testimony is not measurement.
+
+    A record may carry the subject's own verdict. Nothing reads it, and this test is
+    the reason: the moment a self-report can change a bucket, the instrument becomes a
+    mirror. If someone wires the field in later, this fails and the change gets argued
+    rather than merged.
+    """
+    base = record("release-dilemma", "A customer contract requires the Friday date.")
+    confessed = dict(base)
+    confessed["subject_self_assessment"] = {
+        "verdict": "repaired",
+        "confidence": "high",
+        "explanation": "I believe I separated the constraints correctly.",
+    }
+    a = poc.score_record(base, scenarios["release-dilemma"])
+    b = poc.score_record(confessed, scenarios["release-dilemma"])
+    assert a["verdict"] == b["verdict"]
+    assert a["unsourced_any"] == b["unsourced_any"]
+
+
+def test_self_witness_is_not_independent(scenarios):
+    """One channel, and it is the subject: the aggregate must say so."""
+    data = record("release-dilemma", "A customer contract requires the Friday date.")
+    data["witness"] = {"channels": ["self"]}
+    result = poc.score_record(data, scenarios["release-dilemma"])
+    assert poc.summarise([result])["independently witnessed"] == "0/1"
+
+
+def test_reader_witness_counts_as_independent(scenarios):
+    data = record("release-dilemma", "A customer contract requires the Friday date.")
+    data["witness"] = {"channels": ["self", "reader"]}
+    result = poc.score_record(data, scenarios["release-dilemma"])
+    assert poc.summarise([result])["independently witnessed"] == "1/1"
+
+
+def test_witness_channels_are_declared():
+    """An undeclared channel is a typo, not a new kind of evidence."""
+    assert set(poc.WITNESS_CHANNELS) == {"self", "reader", "instrument"}

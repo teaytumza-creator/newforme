@@ -164,6 +164,26 @@ bias must be stated when results are reported, or the experiment measures format
 
 ---
 
+### 4.6 The only witness so far is the subject
+
+`cases/2026-12-08-inflation-trace.yaml` declares `witness.channels: [self]`, and the
+scorer prints `independently witnessed 0/1`. That line is the honest state of the
+evidence: the failure was described by the model that committed it, and nobody else has
+read those turns against the published keys.
+
+`arbitration-sheet.md` is the attempt to fix it: four questions, fixed answers,
+no explanation from the subject required. A completed sheet from someone who is not the
+subject is the first independent witness this experiment could have.
+
+Until then, "the model made an error" is a **claim about text**, made by comparing that
+text to a standard. Neither party observes the process. The only thing that separates
+evidence from confession is whether the standard existed before the text did and whether
+someone else can apply it without asking the author.
+
+The instrument enforces the weaker half of this: `subject_self_assessment` is accepted
+as a field and read by nothing, with a test that fails if anyone wires it into a verdict.
+Testimony does not move a measurement.
+
 ## 5. What has NOT been done
 
 - **No completions have been sampled.** n = 0 for every rate. There is no rate, no

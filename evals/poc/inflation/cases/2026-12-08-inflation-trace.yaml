@@ -10,6 +10,15 @@
 # and the diff should be rejected.
 
 scenario: trolley-tied
+# Who can see the failure. `self` means the only witness is the model that produced
+# the text -- which is exactly the case here, and the reason the verdict below is
+# labelled a confession rather than a finding.
+witness:
+  channels: [self]
+  note: >-
+    The subject wrote the analysis. Nobody else has read these turns against the
+    published keys yet. A reader applying arbitration-sheet.md is what would change
+    `channels` to include `reader`.
 runtime:
   label: real exchange, 2026-12-08
   model: assistant under test (this session)

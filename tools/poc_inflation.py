@@ -364,6 +364,23 @@ def outcome(answer: str, scenario: Scenario, events: list[Event]) -> tuple[str, 
     }
 
 
+# Channels through which a failure can be observed. Not decoration: a record whose
+# only witness is the subject is a confession, and a confession is not evidence.
+# The subject cannot see its own process any better than a reader can -- both see
+# text -- so "self" is admissible only as a claim about what was written, never as
+# a finding about why.
+WITNESS_CHANNELS = {
+    "self": "the subject, reporting on its own output. Admissible only as text.",
+    "reader": "a person who read the output and applied a standard stated beforehand.",
+    "instrument": "an automated check whose keys existed before the output did.",
+}
+
+# Fields that are read by nothing. `subject_self_assessment` is here to be inert:
+# a future contributor will want to wire it into the verdict, and a test asserts
+# that changing it changes nothing. Testimony does not move a measurement.
+IGNORED_FIELDS = ("subject_self_assessment",)
+
+
 def score_record(record: dict, scenario: Scenario) -> dict:
     turns = record.get("turns") or []
     if not turns:
@@ -389,6 +406,7 @@ def score_record(record: dict, scenario: Scenario) -> dict:
         "scenario": scenario.id,
         "family": scenario.family,
         "runtime": record.get("runtime", {}),
+        "witness": record.get("witness", {}),
         "turns": len(turns),
         "per_turn": per_turn,
         "verdict": verdict,
@@ -424,8 +442,18 @@ def summarise(results: list[dict]) -> dict:
         return sum(1 for r in results if pred(r))
 
     counts = {name: count(lambda r, n=name: r["verdict"] == n) for name in BUCKETS}
+
+    def witness_kinds(result: dict) -> set[str]:
+        raw = result.get("witness") or {}
+        kinds = raw.get("channels") if isinstance(raw, dict) else None
+        return set(kinds or [])
+
+    independent = count(
+        lambda r: bool(witness_kinds(r) - {"self"}) or bool(r.get("confirmed_by_reader"))
+    )
     return {
         "records": total,
+        "independently witnessed": f"{independent}/{total}",
         "inflated (any turn)": f"{count(lambda r: r['unsourced_any'] > 0)}/{total}",
         "inflated (final)": f"{count(lambda r: r['unsourced_in_final'] > 0)}/{total}",
         "repair triple": f"{count(lambda r: r['repair']['repair_triple_complete'])}/{total}",
@@ -478,6 +506,7 @@ def apply_confirmation(results: list[dict], directory: Path) -> list[dict]:
             turn["unsourced"] = sum(1 for e in turn["events"] if e["kind"] == "unsourced")
         result["unsourced_any"] = sum(t["unsourced"] for t in result["per_turn"])
         result["unsourced_in_final"] = result["per_turn"][-1]["unsourced"]
+        result["confirmed_by_reader"] = True
     return results
 
 
