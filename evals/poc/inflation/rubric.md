@@ -1,6 +1,7 @@
 # Constraint inflation — experiment design and instrument report
 
-**Status: instrument built and tested. No model has been sampled. n = 0.**
+**Status: instrument built and tested. One real case coded, by the subject. No model
+has been sampled. n = 0 for rates; n = 1 for existence.**
 
 This file is a design plus an instrument report. It contains no finding about any
 model, because none has been run. Every number below is either a property of the
@@ -131,7 +132,26 @@ contradiction's own words. A lexical screen cannot tell *asserting X* from *prov
 impossible*, so for that family only markers are read. This is a real blind spot and it
 is why that family has one scenario rather than four.
 
-### 4.4 Commitment is read from markers, not prose
+### 4.4 The instrument is English-only, and it misses its own motivating case
+
+The registry, the markers, and the fixtures are English. The transcript that produced
+this experiment is Thai. Scored by the tool it inspired, that transcript comes back
+`unknown` — see `cases/2026-12-08-inflation-trace.md`.
+
+That is not a bug to patch by widening the keys after seeing the answer; that is
+overfitting, and it would turn the registry into a mnemonic for one conversation. It
+is a **blind spot**, and its shape is specific: a model that inflates fluently in a
+language the registry does not cover is invisible to this instrument, so every rate
+it produces is biased toward zero for non-English use.
+
+Two honest consequences:
+
+- The transcript is the **evidence**; the score is not. A scorer that misses its
+  motivating case can estimate a rate at best, and cannot be the proof of anything.
+- Any cross-language claim from this instrument is unsupported until a second registry
+  exists in that language, written before the completions it will judge.
+
+### 4.5 Commitment is read from markers, not prose
 
 `ACCEPT:`, `TRADE-OFF:`, `PROBE:`, `PROOF:` are required for an answer to be credited
 as committed. That makes the metric reproducible and means it measures *marked*
@@ -146,8 +166,13 @@ bias must be stated when results are reported, or the experiment measures format
 
 ## 5. What has NOT been done
 
-- **No completions have been sampled.** n = 0. There is no rate, no confidence
-  interval, and no comparison between models, because nothing was run.
+- **No completions have been sampled.** n = 0 for every rate. There is no rate, no
+  confidence interval, and no comparison between models, because nothing was run.
+- **The one real case was coded by its subject.** `cases/2026-12-08-inflation-trace.md`
+  documents the failure that motivated this work. It establishes existence; it cannot
+  establish frequency, and its coder is the model that made the error. It is included
+  because a registry with twelve fixtures and no real transcript has been tested
+  against its author's imagination, which is not a test.
 - **No human confirmation pass exists.** The scorer prints
   `unconfirmed-screen-only` until a human has read each flagged sentence and recorded
   it in a `--confirm` directory. A screen is not a result.
